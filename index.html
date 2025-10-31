@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<title>Iks-Oks</title>
+<style>
+  body {
+    text-align: center;
+    font-family: sans-serif;
+  }
+  canvas {
+    border: 2px solid black;
+    margin-top: 20px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h2>Iks-Oks</h2>
+<canvas id="myCanvas" width="450" height="450" onclick="Crtaj(event)">
+Vaš pregledač ne podržava canvas.
+</canvas>
+
+<script>
+const canvas = document.getElementById("myCanvas");
+const ctx = canvas.getContext("2d");
+
+// Nacrtaj mrežu
+function drawGrid() {
+  ctx.beginPath();
+  for (let i = 1; i < 3; i++) {
+    ctx.moveTo(i * 150, 0);
+    ctx.lineTo(i * 150, 450);
+    ctx.moveTo(0, i * 150);
+    ctx.lineTo(450, i * 150);
+  }
+  ctx.stroke();
+}
+drawGrid();
+
+// tabla: null = prazno, "O" ili "X"
+let tabla = [
+  [null, null, null],
+  [null, null, null],
+  [null, null, null]
+];
+
+// 0 znači sledeći je O, 1 znači sledeći je X
+let broj = 0;
+
+function Crtaj(event) {
+  const rect = canvas.getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+
+  const kolona = Math.floor(x / 150);
+  const red = Math.floor(y / 150);
+
+  // ako je polje već zauzeto – ne radi ništa
+  if (tabla[red][kolona] !== null) return;
+
+  const centerX = kolona * 150 + 75;
+  const centerY = red * 150 + 75;
+
+  if (broj === 0) {
+    // Crtaj O
+    ctx.beginPath();
+    ctx.strokeStyle = "red";
+    ctx.lineWidth = 4;
+    ctx.arc(centerX, centerY, 50, 0, 2 * Math.PI);
+    ctx.stroke();
+    tabla[red][kolona] = "O";
+    broj = 1; // sledeći put crta X
+  } else {
+    // Crtaj X
+    ctx.beginPath();
+    ctx.strokeStyle = "black";
+    ctx.lineWidth = 4;
+    ctx.moveTo(centerX - 50, centerY - 50);
+    ctx.lineTo(centerX + 50, centerY + 50);
+    ctx.moveTo(centerX - 50, centerY + 50);
+    ctx.lineTo(centerX + 50, centerY - 50);
+    ctx.stroke();
+    tabla[red][kolona] = "X";
+    broj = 0; // sledeći put crta O
+  }
+}
+</script>
+
+</body>
+</html>
